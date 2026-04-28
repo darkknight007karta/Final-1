@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Birthday Surprise 🎉</title>
+  <style>
+    :root {
+      --primary: #ff4d94;
+      --secondary: #ff9a9e;
+      --glass: rgba(255, 255, 255, 0.12);
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      text-align: center;
+      color: white;
+      background: #ff758c;
+      background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Elegant Particle Background */
+    canvas {
+      position: fixed;
+      top: 0; left: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 40px 30px;
+      border-radius: 30px;
+      width: 85%;
+      max-width: 400px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+      position: relative;
+      z-index: 10;
+      animation: slideUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page { display: none; }
+    .active { display: block; }
+
+    input {
+      padding: 15px;
+      border-radius: 15px;
+      border: 2px solid transparent;
+      text-align: center;
+      font-size: 20px;
+      width: 180px;
+      margin-bottom: 20px;
+      background: rgba(255, 255, 255, 0.95);
+      color: var(--primary);
+      outline: none;
+      transition: 0.3s;
+    }
+    
+    input:focus { border-color: var(--primary); }
+
+    button {
+      background: white;
+      color: var(--primary);
+      padding: 15px 35px;
+      border: none;
+      border-radius: 50px;
+      font-weight: 800;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+    }
+
+    #countdown {
+      font-size: 120px;
+      font-weight: 900;
+      background: linear-gradient(to bottom, #fff, #ffe0ed);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    #cake {
+      width: 140px;
+      cursor: pointer;
+      transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .sparkle-dot {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    #yt-player { position: absolute; top: -9999px; }
+  </style>
+</head>
+<body>
+
+<canvas id="particleCanvas"></canvas>
+
+<div id="startOverlay" style="position:fixed; inset:0; background:linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%); z-index:100; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+    <h1 style="letter-spacing: 2px;">READY?</h1>
+    <button onclick="initSite()">Enter Experience</button>
+</div>
+
+<div id="page1" class="page">
+  <div class="card">
+    <h2 style="margin:0 0 10px 0;">🔐 Security Check</h2>
+    <p style="opacity: 0.8; margin-bottom: 25px;">Enter the 4-digit secret key</p>
+    <input type="password" id="passInput" maxlength="4" placeholder="••••">
+    <br>
+    <button onclick="checkPassword()">Unlock Access</button>
+  </div>
+</div>
+
+<div id="page2" class="page">
+  <div class="card">
+    <h1 style="font-size: 2em; margin-bottom: 10px;">To Someone Special 🎂</h1>
+    <p style="line-height: 1.8; opacity: 0.9;">
+        May your day be filled with laughter, and may this year bring you closer to all your dreams.
+    </p>
+    <button onclick="nextPage()" style="margin-top:20px;">Begin ➡️</button>
+  </div>
+</div>
+
+<div id="pageCount" class="page">
+  <h1 id="countdown">3</h1>
+</div>
+
+<div id="pageWish" class="page">
+    <h1 style="font-size: 3.5em; letter-spacing: -2px;">HAPPY<br>BIRTHDAY!</h1>
+</div>
+
+<div id="page3" class="page">
+  <div class="card">
+    <h2 style="margin:0 0 20px 0;">✨ Make a Wish</h2>
+    <div style="position: relative; padding: 20px;">
+      <p style="font-size: 0.85em; margin-bottom: 20px;">Tap the cake to blow the candles!</p>
+      <img id="cake" src="https://img.icons8.com/emoji/96/000000/birthday-cake-emoji.png" onclick="blowCandle()">
+      <div id="flames" style="position:absolute; top:40px; left:50%; transform:translateX(-50%); font-size:25px;">
+        🔥 🔥 🔥
+      </div>
+    </div>
+    <div id="wishMsg" style="display:none; animation: slideUp 0.5s forwards;">
+      <h3 style="color: #fffb00;">May it come true! ✨</h3>
+    </div>
+    <button onclick="celebrate()" style="margin-top:20px;">Launch Fireworks</button>
+  </div>
+</div>
+
+<div id="yt-player"></div>
+
+<script>
+let player;
+
+// PARTICLE SYSTEM
+const canvas = document.getElementById('particleCanvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function initParticles() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    for(let i = 0; i < 60; i++) {
+        particles.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            size: Math.random() * 3 + 1,
+            speedX: Math.random() * 1 - 0.5,
+            speedY: Math.random() * 1 - 0.5,
+            opacity: Math.random()
+        });
+    }
+}
+
+function animateParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+        p.x += p.speedX;
+        p.y += p.speedY;
+        if(p.x > canvas.width) p.x = 0;
+        if(p.x < 0) p.x = canvas.width;
+        if(p.y > canvas.height) p.y = 0;
+        if(p.y < 0) p.y = canvas.height;
+        ctx.fillStyle = `rgba(255, 255, 255, ${p.opacity})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+    });
+    requestAnimationFrame(animateParticles);
+}
+initParticles();
+animateParticles();
+
+// YOUTUBE API
+var tag = document.createElement('script');
+tag.src = "https://www.youtube.com/iframe_api";
+document.getElementsByTagName('head')[0].appendChild(tag);
+
+function onYouTubeIframeAPIReady() {
+  player = new YT.Player('yt-player', {
+    height: '0', width: '0', videoId: 'nt-8fhdvBtU',
+    events: { 'onReady': (e) => { player.mute(); player.playVideo(); setTimeout(() => { player.pauseVideo(); player.unMute(); }, 100); } }
+  });
+}
+
+function initSite(){
+  document.getElementById("startOverlay").style.transition = "opacity 0.6s";
+  document.getElementById("startOverlay").style.opacity = "0";
+  setTimeout(() => {
+    document.getElementById("startOverlay").style.display="none";
+    showPage("page1");
+  }, 600);
+}
+
+function checkPassword(){
+  if(document.getElementById("passInput").value === "1234"){
+    showPage("page2");
+  } else {
+    document.getElementById('passInput').style.border = "2px solid red";
+    setTimeout(() => document.getElementById('passInput').style.border = "2px solid transparent", 500);
+  }
+}
+
+function showPage(id){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function nextPage(){
+  showPage("pageCount");
+  let count = 3;
+  const el = document.getElementById("countdown");
+  const interval = setInterval(()=>{
+    count--;
+    el.innerText = count;
+    if(count === 0){
+      clearInterval(interval);
+      showPage("pageWish");
+      if(player) player.playVideo();
+      cinematicFireworks();
+      setTimeout(() => showPage("page3"), 3000);
+    }
+  }, 1000);
+}
+
+function blowCandle(){
+  document.getElementById("flames").style.display = "none";
+  document.getElementById("wishMsg").style.display = "block";
+  fireworks();
+}
+
+function celebrate(){ cinematicFireworks(); }
+
+function fireworks(){
+  for(let i=0; i<40; i++){
+    let d = document.createElement("div");
+    d.className = "sparkle-dot";
+    document.body.appendChild(d);
+    let x = Math.random() * window.innerWidth;
+    let y = Math.random() * window.innerHeight;
+    d.style.left = x + "px";
+    d.style.top = y + "px";
+    d.style.background = `white`;
+    d.style.boxShadow = `0 0 10px white`;
+    d.animate([{transform:"scale(0)", opacity:1}, {transform:"scale(3)", opacity:0}], {duration:1200});
+    setTimeout(()=>d.remove(), 1200);
+  }
+}
+
+function cinematicFireworks(){
+  [0, 500, 1000].forEach(delay => setTimeout(fireworks, delay));
+}
+</script>
+</body>
+</html>
